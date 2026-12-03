@@ -45,11 +45,12 @@ verify_apk_signer() {
         return 1
     fi
 
-    # Older apksigner prints "Signer #1 certificate ...", newer apksigner prints
-    # "Signer (minSdkVersion=X, maxSdkVersion=Y) certificate ..." for APKs with
-    # v3 signatures. More than one distinct key leaves several lines: a mismatch.
+    # apksigner versions print the signer as "Signer #1 certificate ...",
+    # "Signer (minSdkVersion=X, maxSdkVersion=Y) certificate ..." or
+    # "V3.0 Signer: certificate ...". More than one distinct key leaves several
+    # lines: a mismatch. "Source Stamp Signer" lines are not matched.
     digest=$("$APKSIGNER_JAVA" -jar "$APKSIGNER_JAR" verify --print-certs "$apk" 2>/dev/null \
-             | sed -nE 's/^Signer (#[0-9]+|\([^)]*\)) certificate SHA-256 digest: //p' | sort -u)
+             | sed -nE 's/^([^ ]+ )?Signer( #[0-9]+| \([^)]*\))?:? certificate SHA-256 digest: //p' | sort -u)
 
     if [ "$digest" != "$expected" ]; then
         echo "ERROR: signature mismatch for $name" >&2

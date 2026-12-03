@@ -39,11 +39,12 @@ def get_apk_signer(file: str) -> str:
                             capture_output=True, text=True)
     if output.returncode != 0:
         raise Exception('apksigner failed to verify {}: {}'.format(file, output.stderr.strip()))
-    # Older apksigner prints "Signer #1 certificate ...". Newer apksigner prints
-    # "Signer (minSdkVersion=X, maxSdkVersion=Y) certificate ..." for APKs with
-    # v3 signatures, possibly once per SDK range: those must all be the same key.
+    # apksigner versions print the signer differently: "Signer #1 certificate
+    # ...", "Signer (minSdkVersion=X, maxSdkVersion=Y) certificate ..." or
+    # "V3.0 Signer: certificate ...", possibly once per scheme or SDK range: those
+    # must all name the same key. "Source Stamp Signer" lines are not matched.
     signers = set(re.findall(
-        r'^Signer (?:#\d+|\([^)]*\)) certificate SHA-256 digest: ([0-9a-f]{64})$',
+        r'^(?:\S+ )?Signer(?: #\d+| \([^)]*\))?:? certificate SHA-256 digest: ([0-9a-f]{64})$',
         output.stdout, re.MULTILINE))
     if len(signers) != 1:
         raise Exception('Expected exactly one signer in {}, found {}. apksigner output:\n{}'.format(
