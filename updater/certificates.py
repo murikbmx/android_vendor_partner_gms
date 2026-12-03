@@ -39,8 +39,13 @@ def get_apk_signer(file: str) -> str:
                             capture_output=True, text=True)
     if output.returncode != 0:
         raise Exception('apksigner failed to verify {}: {}'.format(file, output.stderr.strip()))
-    signers = re.findall(r'^Signer #\d+ certificate SHA-256 digest: ([0-9a-f]{64})$',
-                         output.stdout, re.MULTILINE)
+    # Older apksigner prints "Signer #1 certificate ...". Newer apksigner prints
+    # "Signer (minSdkVersion=X, maxSdkVersion=Y) certificate ..." for APKs with
+    # v3 signatures, possibly once per SDK range: those must all be the same key.
+    signers = set(re.findall(
+        r'^Signer (?:#\d+|\([^)]*\)) certificate SHA-256 digest: ([0-9a-f]{64})$',
+        output.stdout, re.MULTILINE))
     if len(signers) != 1:
-        raise Exception('Expected exactly one signer in {}, found {}'.format(file, len(signers)))
-    return signers[0]
+        raise Exception('Expected exactly one signer in {}, found {}. apksigner output:\n{}'.format(
+            file, len(signers), output.stdout))
+    return signers.pop()
