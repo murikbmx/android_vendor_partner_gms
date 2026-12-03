@@ -34,8 +34,14 @@ APKSIGNER_TOP=$(gettop 2>/dev/null || pwd)
 APKSIGNER_JAR=$APKSIGNER_TOP/prebuilts/sdk/tools/linux/lib/apksigner.jar
 # Android 11's apksigner.jar is class file 53, so it needs Java 9 or newer, and
 # the container's own java is 8. Trees that ship a class 52 jar work with either.
-APKSIGNER_JAVA=$APKSIGNER_TOP/prebuilts/jdk/jdk11/linux-x86/bin/java
-[ -x "$APKSIGNER_JAVA" ] || APKSIGNER_JAVA=java
+APKSIGNER_JAVA=java
+for _jdk in jdk11 jdk17 jdk21 jdk25; do
+    if [ -x "$APKSIGNER_TOP/prebuilts/jdk/$_jdk/linux-x86/bin/java" ]; then
+        APKSIGNER_JAVA=$APKSIGNER_TOP/prebuilts/jdk/$_jdk/linux-x86/bin/java
+        break
+    fi
+done
+unset _jdk
 
 verify_apk_signer() {
     local apk=$1 expected=$2 name=$3 digest
