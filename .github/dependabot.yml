@@ -1,0 +1,12 @@
+# Open pull requests that bump the GitHub Actions used in .github/workflows,
+# e.g. when an action moves to a new major version for a newer Node.js runtime.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
