@@ -55,6 +55,8 @@ The included APKs are:
    * FakeStore: an empty package that mocks the existence of the Google Play Store
    * GsfProxy: From [here](https://github.com/microg/GsfProxy/releases)a GmsCore proxy for legacy GCM compatibility
  
+ * Aurora Store (binary sourced from [here](https://auroraoss.com/downloads/AuroraStore/Release/)): an unofficial FOSS client for the Google Play Store
+
 These are official unmodified prebuilt binaries, signed by the
 corresponding developers.
 

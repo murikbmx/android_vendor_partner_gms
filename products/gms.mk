@@ -4,5 +4,6 @@ PRODUCT_PACKAGES += \
 	FakeStore \
 	FDroid \
 	FDroidPrivilegedExtension \
+	AuroraStore \
 	additional_repos.xml \
 	additional_repos.json

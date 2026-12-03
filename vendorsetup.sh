@@ -17,6 +17,11 @@ FDROID_SIGNER=43238d512c1e5eb2d6569f4a3afbf5523418b82e0a3ed1552770abb9a9c9ccab
 # which is the same repo this project pre-seeds via additional_repos.xml.
 MICROG_SIGNER=9bd06727e62796c0130eb6dab39b73157451582cbd138e86c468acc395d14165
 
+# Aurora Store's APK signing certificate fingerprint (CN=Rahul Patel), as
+# printed by 'apksigner verify --print-certs' for the official releases at
+#   https://auroraoss.com/downloads/AuroraStore/Release/
+AURORA_SIGNER=4c626157ad02bda3401a7263555f68a79663fc3e13a4d4369a12570941aa280f
+
 # The tree ships apksigner, but the wrapper at
 # prebuilts/sdk/tools/linux/bin/apksigner looks for its jar in $progdir,
 # $progdir/lib and ../framework, while the jar is at
@@ -125,10 +130,22 @@ get-microg-components() {
     download_apk "$apk_to_download" "$name" "$MICROG_SIGNER"
 }
 
+get-aurora-components() {
+    local aurora_repo="https://auroraoss.com/downloads/AuroraStore/Release"
+    local name apk_to_download versionname
+
+    # Aurora Store: .version_code holds the version name, used in the file name
+    name="AuroraStore"
+    versionname=$(cat "$name"/.version_code)
+    apk_to_download="$aurora_repo"/"$name"-"$versionname".apk
+    download_apk "$apk_to_download" "$name" "$AURORA_SIGNER"
+}
+
 # This script is called from the root dierctory, so we need to cd
 cd vendor/partner_gms
 get-fdroid-components
 get-microg-components
+get-aurora-components
 # and back to the root directory
 cd ../..
 
